@@ -300,18 +300,102 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
   .film-caption .cap3{opacity:1}
 }
 
+
+/* ---------- Onboarding carousel (manual, slow, no auto-advance) ---------- */
+.splash.ob{display:flex;flex-direction:column;padding:0;text-align:left}
+.ob-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 22px 0;width:min(880px,100%);margin:0 auto}
+.ob-brand{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-60);margin:0}
+.ob-brand b{color:var(--accent)}
+.ob-skip{appearance:none;border:0;background:none;min-height:44px;padding:0 6px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;color:var(--ink-60)}
+.ob-skip:hover{color:var(--accent)}
+.ob-viewport{flex:1;min-height:0;overflow:hidden;width:min(880px,100%);margin:0 auto}
+.ob-track{display:flex;height:100%;transition:transform .65s cubic-bezier(.25,.8,.25,1)}
+.ob-slide{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;justify-content:center;padding:14px 22px 10px}
+.ob-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.ob-slide h2{font-size:clamp(38px,7vw,64px);margin:0 0 10px}
+.ob-lede{font-size:16px;line-height:1.55;color:var(--ink-60);margin:0;max-width:560px}
+.ob-lede strong{color:var(--ink)}
+.ob-scene,.ob-diagram{position:relative;margin:20px 0 4px;border:1px solid var(--ink);background:#F3E7C8;aspect-ratio:16/8.2;overflow:hidden;box-shadow:0 20px 48px rgba(13,13,13,.18);flex:none}
+.ob-diagram{background:var(--cream-2)}
+.ob-scene svg,.ob-diagram svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ob-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ob-chip{border:1px solid var(--ink);padding:9px 13px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:rgba(245,240,224,.8)}
+.ob-chip b{color:var(--accent)}
+.ob-legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.ob-legend span{display:inline-flex;align-items:center;gap:8px}
+.ob-steps{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.ob-steps li{display:flex;gap:16px;align-items:baseline;padding:13px 2px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+.ob-steps .n{font-family:var(--serif);font-style:italic;font-size:24px;color:var(--accent);flex:none;width:30px}
+.ob-steps small{display:block;color:var(--ink-60);font-size:13px;margin-top:2px}
+.ob-foot{width:min(880px,100%);margin:0 auto;padding:10px 22px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.ob-progress{height:3px;background:var(--line);overflow:hidden}
+.ob-progress i{display:block;height:100%;background:var(--accent);transform-origin:left center;transform:scaleX(.25);transition:transform .65s cubic-bezier(.25,.8,.25,1)}
+.ob-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 14px}
+.ob-dots{display:flex;gap:8px}
+.ob-dots button{appearance:none;border:1px solid var(--ink);background:transparent;width:34px;height:34px;border-radius:50%;padding:0;font-family:var(--mono);font-size:11px}
+.ob-dots button[aria-current="true"]{background:var(--ink);color:var(--cream)}
+.ob-count{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-60)}
+.ob-nav{display:flex;gap:10px}
+.ob-back{appearance:none;border:1px solid var(--ink);background:transparent;min-height:58px;padding:0 26px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.ob-back[hidden]{display:none}
+.ob-next{appearance:none;flex:1;border:1px solid var(--accent);background:var(--accent);color:var(--cream);min-height:58px;padding:0 26px;font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.ob-next:hover{background:var(--accent-dark)}
+.ob-hint{margin:10px 0 0;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-40)}
+.ob .wave{animation:waveMove 8s linear infinite}
+.ob .wave.w2{animation-duration:11s;animation-direction:reverse}
+.ob .wave.w3{animation-duration:14s}
+.ob .cloud-a{animation:cloudDrift 20s ease-in-out infinite alternate}
+.ob .cloud-b{animation:cloudDrift 26s ease-in-out infinite alternate-reverse}
+.ob .sun-halo{animation:haloSlow 7s ease-in-out infinite}
+.ob .boat{animation:boatDrift 18s ease-in-out infinite alternate}
+.ob .boat-bob{animation:boatBob 4.5s ease-in-out infinite}
+.ob .wins-lit{animation:winSlow 6s ease-in-out infinite alternate}
+.ob .birds{animation:birdBob 9s ease-in-out infinite alternate}
+@keyframes haloSlow{0%,100%{opacity:.22;transform:scale(1)}50%{opacity:.42;transform:scale(1.12)}}
+@keyframes boatDrift{from{transform:translateX(-70px)}to{transform:translateX(90px)}}
+@keyframes winSlow{from{opacity:.55}to{opacity:.95}}
+@keyframes birdBob{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+.ob .orbit-ring{transform-box:fill-box;transform-origin:center;animation:orbitSpin 16s linear infinite}
+@keyframes orbitSpin{to{transform:rotate(360deg)}}
+.ob .drag-hand{animation:dragMove 5s ease-in-out infinite}
+@keyframes dragMove{0%,100%{transform:translateX(-90px)}50%{transform:translateX(90px)}}
+.ob .pinch-a{animation:pinchA 3.6s ease-in-out infinite}
+.ob .pinch-b{animation:pinchB 3.6s ease-in-out infinite}
+@keyframes pinchA{0%,100%{transform:translate(26px,18px)}50%{transform:translate(-14px,-10px)}}
+@keyframes pinchB{0%,100%{transform:translate(-26px,-18px)}50%{transform:translate(14px,10px)}}
+.ob .marker-pulse,.ob .tap-ring{transform-box:fill-box;transform-origin:center;animation:markerPulse 2.8s ease-out infinite}
+@keyframes markerPulse{0%{transform:scale(.45);opacity:.85}100%{transform:scale(2.1);opacity:0}}
+.ob .cal-check{animation:calCheck 4s ease-in-out infinite}
+@keyframes calCheck{0%,55%{opacity:0}75%,100%{opacity:1}}
+@media (max-width:860px){
+  .ob-top{padding:16px 16px 0}
+  .ob-slide{padding:10px 16px 6px;justify-content:flex-start}
+  .ob-slide h2{font-size:38px}
+  .ob-lede{font-size:15px}
+  .ob-scene{aspect-ratio:4/3;margin-top:16px}
+  .ob-diagram{aspect-ratio:16/9.5;margin-top:16px}
+  .ob-foot{padding:8px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .ob-next,.ob-back{min-height:60px}
+  .ob-back{padding:0 18px}
+  .ob-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ob-track,.ob-progress i{transition:none}}
+
 </style>
 </head>
 <body>
-<div class="splash playing" id="splash" role="status" aria-label="Mereääre Residences intro film">
-  <div class="splash-head">
-    <p class="kicker">Pirita coast · Tallinn · Estonia</p>
-    <h2 aria-label="Mereääre residences"><span class="ltr" style="--i:0" aria-hidden="true">M</span><span class="ltr" style="--i:1" aria-hidden="true">e</span><span class="ltr" style="--i:2" aria-hidden="true">r</span><span class="ltr" style="--i:3" aria-hidden="true">e</span><span class="ltr" style="--i:4" aria-hidden="true">ä</span><span class="ltr" style="--i:5" aria-hidden="true">ä</span><span class="ltr" style="--i:6" aria-hidden="true">r</span><span class="ltr" style="--i:7" aria-hidden="true">e</span> <em aria-hidden="true">residences</em></h2>
-    <p class="promise">Five limestone houses on the bay. Orbit the masterplan, tap a marker, step inside the apartment.</p>
+<div class="splash ob" id="splash" role="dialog" aria-modal="true" aria-label="Welcome to Mereääre — how to use this demo">
+  <div class="ob-top">
+    <p class="ob-brand"><b>Mereääre</b> · Pirita coast, Tallinn</p>
+    <button type="button" class="ob-skip" id="obSkip">Skip</button>
   </div>
-  <div class="film-wrap">
-    <div class="film-frame" aria-hidden="true">
-      <svg viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" focusable="false">
+  <div class="ob-viewport" id="obViewport">
+    <div class="ob-track" id="obTrack">
+      <section class="ob-slide" aria-label="Slide 1 of 4: Welcome">
+        <p class="ob-kicker">Welcome</p>
+        <h2>Mereääre <em>residences</em></h2>
+        <p class="ob-lede">Five limestone houses on the Pirita coast. Take your time — this short guide shows how to explore them in 3D. <strong>Nothing moves on until you tap Next.</strong></p>
+        <div class="ob-scene" aria-hidden="true"><svg viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" focusable="false">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#F7EED4"/><stop offset=".62" stop-color="#F1DFBA"/><stop offset="1" stop-color="#EBC9A0"/>
@@ -423,20 +507,103 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
           <path d="M257 466 L257 536 L300 536 Z" fill="#F5F0E0"/>
           <path d="M245 478 L245 536 L214 536 Z" fill="#C24E1B"/>
         </g></g>
-      </svg>
-      <div class="film-caption">
-        <span class="cap1">01 · Pirita coast, first light</span>
-        <span class="cap2">02 · Five limestone houses</span>
-        <span class="cap3">03 · Step inside</span>
-      </div>
+      </svg></div>
+        <p class="ob-lede" style="margin-top:14px;font-size:13px">Sample data — demo prices, not a real listing.</p>
+      </section>
+      <section class="ob-slide" aria-label="Slide 2 of 4: Explore in 3D" aria-hidden="true">
+        <p class="ob-kicker">Step 1 · Explore</p>
+        <h2>Explore in <em>3D</em></h2>
+        <p class="ob-lede"><strong>Drag</strong> to orbit the five houses, <strong>pinch or scroll</strong> to zoom. The sea, promenade and courtyard are all explorable.</p>
+        <div class="ob-diagram" aria-hidden="true"><svg viewBox="0 0 1200 615" preserveAspectRatio="xMidYMid meet" focusable="false">
+<rect width="1200" height="615" fill="#EFE7D2"/><rect y="430" width="1200" height="185" fill="#2A4A48"/>
+<path class="wave" d="M-240 500 q30 -13 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#F5F0E0" stroke-width="3" opacity=".45"/>
+<rect x="430" y="210" width="110" height="220" fill="#E4D8BE"/><rect x="426" y="200" width="118" height="12" fill="#4A463C"/>
+<rect x="560" y="140" width="130" height="290" fill="#E9DFC8"/><rect x="556" y="130" width="138" height="12" fill="#3A3D3A"/>
+<rect x="710" y="240" width="105" height="190" fill="#B98A6B"/><rect x="706" y="230" width="113" height="12" fill="#4A3A30"/>
+<g fill="rgba(13,13,13,.45)"><rect x="455" y="240" width="16" height="22"/><rect x="490" y="240" width="16" height="22"/><rect x="455" y="290" width="16" height="22"/><rect x="590" y="175" width="17" height="23"/><rect x="630" y="175" width="17" height="23"/><rect x="590" y="230" width="17" height="23"/><rect x="630" y="285" width="17" height="23"/><rect x="738" y="272" width="15" height="21"/><rect x="772" y="322" width="15" height="21"/></g>
+<g fill="#F2B544" class="wins-lit"><rect x="490" y="340" width="16" height="22"/><rect x="630" y="230" width="17" height="23"/><rect x="738" y="322" width="15" height="21"/></g>
+<g class="orbit-ring"><ellipse cx="620" cy="330" rx="360" ry="185" fill="none" stroke="#C24E1B" stroke-width="4" stroke-dasharray="14 16"/>
+<path d="M980 330 l-34 -16 l6 34 z" fill="#C24E1B"/><path d="M260 330 l34 16 l-6 -34 z" fill="#C24E1B"/></g>
+<g class="drag-hand"><circle cx="620" cy="545" r="30" fill="#F5F0E0" stroke="#0D0D0D" stroke-width="4"/>
+<path d="M602 545 h36 M612 532 l-12 13 l12 13 M628 532 l12 13 l-12 13" fill="none" stroke="#C24E1B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(1010,120)"><circle class="pinch-a" cx="-40" cy="-28" r="17" fill="#C24E1B"/><circle class="pinch-b" cx="40" cy="28" r="17" fill="#0D0D0D"/></g>
+<text x="1010" y="215" text-anchor="middle" font-family="ui-monospace,monospace" font-size="24" letter-spacing="4" fill="#0D0D0D">PINCH</text>
+<text x="620" y="80" text-anchor="middle" font-family="ui-monospace,monospace" font-size="24" letter-spacing="4" fill="#0D0D0D">DRAG TO ORBIT</text></svg></div>
+        <div class="ob-chips"><span class="ob-chip"><b>Drag</b> — orbit</span><span class="ob-chip"><b>Pinch / scroll</b> — zoom</span><span class="ob-chip"><b>Overview · Seaside · Courtyard</b> — jump views</span></div>
+      </section>
+      <section class="ob-slide" aria-label="Slide 3 of 4: Tap a home" aria-hidden="true">
+        <p class="ob-kicker">Step 2 · Choose</p>
+        <h2>Tap a <em>home</em></h2>
+        <p class="ob-lede">Every marker is a residence. Tap one to see its <strong>price, rooms and availability</strong> — then filter the list by rooms, status and price.</p>
+        <div class="ob-diagram" aria-hidden="true"><svg viewBox="0 0 1200 615" preserveAspectRatio="xMidYMid meet" focusable="false">
+<rect width="1200" height="615" fill="#EFE7D2"/><rect y="500" width="1200" height="115" fill="#2A4A48"/>
+<rect x="180" y="170" width="150" height="330" fill="#A9B09A"/><rect x="176" y="160" width="158" height="12" fill="#3C4038"/>
+<rect x="370" y="90" width="180" height="410" fill="#E9DFC8"/><rect x="366" y="80" width="188" height="12" fill="#3A3D3A"/>
+<rect x="590" y="210" width="140" height="290" fill="#B98A6B"/><rect x="586" y="200" width="148" height="12" fill="#4A3A30"/>
+<g fill="rgba(13,13,13,.45)"><rect x="215" y="210" width="20" height="27"/><rect x="265" y="210" width="20" height="27"/><rect x="215" y="275" width="20" height="27"/><rect x="415" y="135" width="22" height="29"/><rect x="470" y="135" width="22" height="29"/><rect x="415" y="205" width="22" height="29"/><rect x="470" y="275" width="22" height="29"/><rect x="630" y="255" width="19" height="26"/><rect x="678" y="320" width="19" height="26"/></g>
+<g fill="#F2B544" class="wins-lit"><rect x="265" y="340" width="20" height="27"/><rect x="470" y="205" width="22" height="29"/></g>
+<circle class="marker-pulse" cx="460" cy="245" r="34" fill="none" stroke="#C24E1B" stroke-width="5"/>
+<circle cx="460" cy="245" r="21" fill="#C24E1B" stroke="#F5F0E0" stroke-width="5"/>
+<circle cx="255" cy="310" r="17" fill="#0D0D0D" stroke="#F5F0E0" stroke-width="5"/>
+<circle cx="660" cy="350" r="17" fill="#8A8578" stroke="#F5F0E0" stroke-width="5"/>
+<rect x="760" y="150" width="360" height="250" fill="#F5F0E0" stroke="#0D0D0D" stroke-width="3"/>
+<rect x="760" y="150" width="360" height="10" fill="#C24E1B"/>
+<text x="792" y="225" font-family="Georgia,serif" font-size="52" font-weight="600" fill="#0D0D0D">B-501</text>
+<text x="792" y="278" font-family="ui-monospace,monospace" font-size="23" letter-spacing="2" fill="rgba(13,13,13,.62)">3 ROOMS · 92 M² · FLOOR 5</text>
+<text x="792" y="340" font-family="Georgia,serif" font-size="48" font-weight="600" fill="#0D0D0D">€455,000</text>
+<rect x="792" y="358" width="168" height="30" fill="#C24E1B"/>
+<text x="806" y="380" font-family="ui-monospace,monospace" font-size="19" letter-spacing="3" fill="#F5F0E0">AVAILABLE</text>
+<text x="460" y="60" text-anchor="middle" font-family="ui-monospace,monospace" font-size="24" letter-spacing="4" fill="#0D0D0D">TAP A MARKER</text></svg></div>
+        <div class="ob-legend"><span><span class="dot av"></span>Available</span><span><span class="dot re"></span>Reserved</span><span><span class="dot so"></span>Sold</span></div>
+      </section>
+      <section class="ob-slide" aria-label="Slide 4 of 4: Book a viewing" aria-hidden="true">
+        <p class="ob-kicker">Step 3 · Visit</p>
+        <h2>Book a <em>viewing</em></h2>
+        <p class="ob-lede">Step inside with the <strong>Apartment</strong> view, then book a time to see it in person.</p>
+        <div class="ob-diagram" aria-hidden="true"><svg viewBox="0 0 1200 615" preserveAspectRatio="xMidYMid meet" focusable="false">
+<rect width="1200" height="615" fill="#EFE7D2"/><rect y="500" width="1200" height="115" fill="#2A4A48"/>
+<path class="wave" d="M-240 555 q30 -13 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#F5F0E0" stroke-width="3" opacity=".45"/>
+<rect x="150" y="230" width="120" height="270" fill="#E4D8BE"/><rect x="146" y="220" width="128" height="12" fill="#4A463C"/>
+<rect x="295" y="160" width="145" height="340" fill="#E9DFC8"/><rect x="291" y="150" width="153" height="12" fill="#3A3D3A"/>
+<g fill="#F2B544" class="wins-lit"><rect x="190" y="280" width="18" height="24"/><rect x="340" y="220" width="19" height="25"/><rect x="390" y="300" width="19" height="25"/></g>
+<g fill="rgba(13,13,13,.45)"><rect x="190" y="345" width="18" height="24"/><rect x="340" y="300" width="19" height="25"/></g>
+<circle cx="367" cy="255" r="19" fill="#C24E1B" stroke="#F5F0E0" stroke-width="5"/>
+<rect x="580" y="110" width="440" height="380" fill="#F5F0E0" stroke="#0D0D0D" stroke-width="3"/>
+<rect x="580" y="110" width="440" height="74" fill="#0D0D0D"/>
+<text x="800" y="160" text-anchor="middle" font-family="ui-monospace,monospace" font-size="27" letter-spacing="5" fill="#F5F0E0">BOOK A VIEWING</text>
+<g stroke="rgba(13,13,13,.25)" stroke-width="2"><path d="M625 230 h350 M625 300 h350 M625 370 h350 M712 205 v215 M800 205 v215 M888 205 v215"/></g>
+<g font-family="ui-monospace,monospace" font-size="25" fill="rgba(13,13,13,.55)" text-anchor="middle">
+<text x="668" y="275">12</text><text x="756" y="275">13</text><text x="844" y="275">14</text><text x="932" y="275">15</text>
+<text x="668" y="345">16</text><text x="932" y="345">19</text><text x="668" y="415">20</text><text x="756" y="415">21</text></g>
+<circle class="tap-ring" cx="844" cy="335" r="34" fill="none" stroke="#C24E1B" stroke-width="5"/>
+<circle cx="844" cy="335" r="33" fill="#C24E1B"/>
+<text x="844" y="345" text-anchor="middle" font-family="ui-monospace,monospace" font-size="25" fill="#F5F0E0">18</text>
+<path class="cal-check" d="M640 452 l16 16 l30 -34" fill="none" stroke="#C24E1B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="705" y="470" font-family="ui-monospace,monospace" font-size="23" letter-spacing="2" fill="#0D0D0D">10:00 · REQUEST SENT</text></svg></div>
+        <ol class="ob-steps">
+          <li><span class="n">1</span><span>Pick a home<small>Tap a marker or choose from the list.</small></span></li>
+          <li><span class="n">2</span><span>Choose a date and time<small>Use “Book a viewing” in the dossier.</small></span></li>
+          <li><span class="n">3</span><span>Request the viewing<small>Demo only — nothing is sent or stored.</small></span></li>
+        </ol>
+      </section>
     </div>
   </div>
-  <div class="splash-foot">
-    <div class="splash-bar" aria-hidden="true"><i></i></div>
-    <div class="splash-foot-row">
-      <p class="loading" id="splashLoading">Intro film · sample data</p>
-      <button type="button" class="skip" id="splashSkip">Skip intro</button>
+  <div class="ob-foot">
+    <div class="ob-progress" aria-hidden="true"><i id="obBar"></i></div>
+    <div class="ob-meta">
+      <div class="ob-dots" id="obDots" role="group" aria-label="Go to slide">
+        <button type="button" data-slide="0" aria-current="true" aria-label="Slide 1: Welcome">1</button>
+        <button type="button" data-slide="1" aria-label="Slide 2: Explore in 3D">2</button>
+        <button type="button" data-slide="2" aria-label="Slide 3: Tap a home">3</button>
+        <button type="button" data-slide="3" aria-label="Slide 4: Book a viewing">4</button>
+      </div>
+      <span class="ob-count" id="obCount" aria-live="polite">1 of 4</span>
     </div>
+    <div class="ob-nav">
+      <button type="button" class="ob-back" id="obBack" hidden>Back</button>
+      <button type="button" class="ob-next" id="obNext">Next</button>
+    </div>
+    <p class="ob-hint">Arrow keys work too · Swipe on touch</p>
   </div>
 </div>
 <div class="app">
@@ -1498,7 +1665,7 @@ setTimeout(__initDemo,30);
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var KEY = "mere-tour-done-v1";
   var splash = document.getElementById("splash");
-  var started = Date.now(), dismissed = false;
+  
 
   var tourShown = false;
   function seen(){ try{ return window.localStorage.getItem(KEY)==="1"; }catch(e){ return false; } }
@@ -1548,53 +1715,63 @@ setTimeout(__initDemo,30);
   var tourBtn = document.getElementById("tourBtn");
   if(tourBtn) tourBtn.addEventListener("click", startTour);
 
-  /* Intro film runs a full 4s (progress bar is synced in CSS) and is
-     never cut short by the 3D scene becoming ready; only Skip ends it
-     early. If WebGL is slow, the film holds on its final frame until
-     the scene is ready, with a hard cap so it can never trap anyone. */
-  var FILM_MS = reduced ? 1400 : 4000;
-  var ready = !!window.__mereReady, timer = null, capTimer = null;
-  document.addEventListener("mere:ready", function(){ ready = true; schedule(); });
-
-  function dismiss(){
-    if(dismissed) return; dismissed = true;
-    clearTimeout(timer); clearTimeout(capTimer);
-    splash.classList.add("gone");
-    setTimeout(function(){ if(dismissed) splash.style.display="none"; }, reduced?60:600);
-    if(!seen() && !tourShown) setTimeout(startTour, reduced?80:480);
-  }
-  function schedule(){
-    if(dismissed) return;
-    clearTimeout(timer);
-    var wait = Math.max(0, FILM_MS - (Date.now()-started));
-    if(ready){
-      timer = setTimeout(dismiss, wait);
-    } else if(wait === 0){
-      var l = document.getElementById("splashLoading");
-      if(l) l.textContent = "Preparing the masterplan\u2026";
-    } else {
-      timer = setTimeout(schedule, wait);
+  /* Manual onboarding carousel: NO auto-advance, NO auto-dismiss.
+     The user moves at their own pace (Next / Back / Skip / dots /
+     arrow keys / swipe); scenes loop slowly behind each slide.
+     Entering starts the Driver.js tour on first visit. */
+  var track=document.getElementById("obTrack");
+  var slides=track?track.children:[];
+  var TOTAL=slides.length, idx=0, open=true;
+  var nextBtn=document.getElementById("obNext"), backBtn=document.getElementById("obBack");
+  var skipBtn=document.getElementById("obSkip"), countEl=document.getElementById("obCount");
+  var barEl=document.getElementById("obBar"), dots=document.querySelectorAll("#obDots button");
+  function render(){
+    track.style.transform="translateX("+(-idx*100)+"%)";
+    barEl.style.transform="scaleX("+((idx+1)/TOTAL)+")";
+    countEl.textContent=(idx+1)+" of "+TOTAL;
+    backBtn.hidden=idx===0;
+    nextBtn.textContent=idx===TOTAL-1?"Enter Mere\u00e4\u00e4re":"Next";
+    skipBtn.style.visibility=idx===TOTAL-1?"hidden":"visible";
+    for(var i=0;i<TOTAL;i++){
+      slides[i].setAttribute("aria-hidden",i===idx?"false":"true");
+      if(i===idx)dots[i].setAttribute("aria-current","true");else dots[i].removeAttribute("aria-current");
     }
+    slides[idx].scrollTop=0;
   }
-  function playFilm(){
-    dismissed = false; started = Date.now();
-    splash.style.display="";
-    splash.classList.remove("gone");
-    splash.classList.remove("playing");
-    void splash.offsetWidth; /* restart every CSS animation from frame 0 */
-    splash.classList.add("playing");
-    var l = document.getElementById("splashLoading");
-    if(l) l.textContent = "Intro film \u00b7 sample data";
-    clearTimeout(capTimer);
-    capTimer = setTimeout(dismiss, FILM_MS + 5000); /* hard cap */
-    schedule();
+  function go(n){idx=Math.max(0,Math.min(TOTAL-1,n));render();}
+  function next(){if(idx>=TOTAL-1)enter();else go(idx+1);}
+  function back(){go(idx-1);}
+  function enter(){
+    if(!open)return;open=false;
+    splash.classList.add("gone");
+    setTimeout(function(){if(!open)splash.style.display="none";},reduced?60:600);
+    if(!seen()&&!tourShown)setTimeout(startTour,reduced?80:480);
   }
-  document.getElementById("splashSkip").addEventListener("click", dismiss);
-  var filmBtn = document.getElementById("filmBtn");
-  if(filmBtn) filmBtn.addEventListener("click", playFilm);
-  started = Date.now();
-  capTimer = setTimeout(dismiss, FILM_MS + 5000);
-  schedule();
+  function openCarousel(){
+    open=true;idx=0;render();splash.style.display="";
+    requestAnimationFrame(function(){splash.classList.remove("gone");nextBtn.focus();});
+  }
+  nextBtn.addEventListener("click",next);
+  backBtn.addEventListener("click",back);
+  skipBtn.addEventListener("click",enter);
+  for(var d=0;d<dots.length;d++)(function(n){dots[n].addEventListener("click",function(){go(n);});})(d);
+  document.addEventListener("keydown",function(e){
+    if(!open)return;
+    if(e.key==="ArrowRight"){e.preventDefault();next();}
+    else if(e.key==="ArrowLeft"){e.preventDefault();back();}
+    else if(e.key==="Enter"&&!(e.target&&e.target.closest&&e.target.closest("button"))){e.preventDefault();next();}
+    else if(e.key==="Escape"){enter();}
+  });
+  var touchX=null,viewport=document.getElementById("obViewport");
+  viewport.addEventListener("touchstart",function(e){touchX=e.changedTouches[0].clientX;},{passive:true});
+  viewport.addEventListener("touchend",function(e){
+    if(touchX===null)return;
+    var dx=e.changedTouches[0].clientX-touchX;touchX=null;
+    if(dx<-48)next();else if(dx>48)back();
+  },{passive:true});
+  var filmBtn=document.getElementById("filmBtn");
+  if(filmBtn)filmBtn.addEventListener("click",openCarousel);
+  render();nextBtn.focus();
 })();
 </script>
 </body>
