@@ -1849,8 +1849,12 @@ setTimeout(__initDemo,30);
    (Muse preview), the binary beside the page, then walkthrough.mp4.b64
    — a base64 text file (the GitHub Pages push tool accepts UTF-8 text
    only, so the binary cannot be pushed there) fetched, decoded in
-   chunks to a Blob and played via an object URL. The poster resolves
-   the same way. No base64 data is embedded in this page. */
+   chunks to a Blob and played via an object URL. If the single .b64
+   fails (the ~3.9MB text file can exceed the push size limit), the
+   split parts walkthrough.mp4.b64.001, .002, ... are fetched in
+   order until a 404 (max 20), concatenated and decoded the same way.
+   The poster resolves the same way, single .b64 only. No base64 data
+   is embedded in this page. */
 (function(){
   "use strict";
   var SRC_CANDIDATES = ["walkthrough.mp4", "walkthrough.mp4", "walkthrough.mp4.b64"];
@@ -1912,13 +1916,44 @@ setTimeout(__initDemo,30);
     });
   }
 
+  /* Split-parts fallback for the video only: fetch
+     walkthrough.mp4.b64.001, .002, ... sequentially until a part is
+     missing (404 / non-base64 body, e.g. an HTML fallback page) or
+     20 parts are in, concatenate the line-wrapped base64 in order
+     and decode to a Blob exactly like the single .b64. */
+  function fetchB64Parts(baseUrl, mime, kind){
+    var texts = [];
+    function next(n){
+      if(n > 20) return Promise.resolve();
+      var suffix = ("00" + n).slice(-3);
+      return fetch(baseUrl + "." + suffix).then(function(r){
+        if(!r.ok) return null;
+        return r.text();
+      }).then(function(text){
+        if(text === null || !/^[A-Za-z0-9+/=\s]+$/.test(text) || !/\S/.test(text)){
+          if(n === 1) throw new Error("no .b64 parts");
+          return; /* first missing part ends the sequence */
+        }
+        texts.push(text);
+        return next(n + 1);
+      });
+    }
+    return next(1).then(function(){
+      return URL.createObjectURL(decodeB64(texts.join(""), mime, kind));
+    });
+  }
+
   /* Walk the candidate list from `from`: HEAD-probe the direct files,
-     decode the trailing .b64. Resolves {src, index, isBlob}. */
+     decode the trailing .b64 (video: single file, then split parts).
+     Resolves {src, index, isBlob}. */
   function resolveCandidate(candidates, from, mime, kind){
     if(from >= candidates.length) return Promise.reject(new Error("no candidate"));
     var url = candidates[from];
     if(/\.b64$/.test(url)){
-      return fetchB64(url, mime, kind).then(function(src){
+      return fetchB64(url, mime, kind).catch(function(err){
+        if(kind !== "video") throw err;
+        return fetchB64Parts(url, mime, kind);
+      }).then(function(src){
         return {src: src, index: from, isBlob: true};
       });
     }
