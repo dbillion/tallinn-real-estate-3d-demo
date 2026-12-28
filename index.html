@@ -151,6 +151,46 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
 .confirm{display:none;border:1px solid var(--line);background:var(--cream-2);padding:16px;font-size:14px;line-height:1.6;white-space:pre-line}
 .confirm.show{display:block}
 
+/* walkthrough video (lazy-loaded after splash) */
+#watchBtn{border-color:var(--accent);color:var(--accent);font-weight:700}
+#watchBtn:hover{background:var(--accent);color:var(--cream)}
+.wt-modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:18px;
+  background:rgba(13,13,13,.72)}
+.wt-modal.open{display:grid}
+.wt-sheet{background:var(--ink);color:var(--cream);width:min(430px,94vw);max-height:94dvh;
+  display:flex;flex-direction:column;border-top:3px solid var(--accent);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 10px}
+.wt-head h2{font-family:var(--serif);font-size:24px;font-weight:600;margin:0;line-height:1.05}
+.wt-head p{margin:3px 0 0;font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(245,240,224,.62)}
+.wt-close{appearance:none;flex:none;width:44px;height:44px;border:1px solid rgba(245,240,224,.45);
+  background:transparent;color:var(--cream);font-size:22px;line-height:1}
+.wt-close:hover{border-color:var(--accent);color:var(--accent)}
+.wt-video{display:block;width:100%;aspect-ratio:9/16;max-height:calc(94dvh - 132px);
+  background:#000;object-fit:contain}
+.wt-error{display:none;padding:22px 18px 26px;text-align:center}
+.wt-error.show{display:block}
+.wt-error p{margin:0 0 16px;font-size:14px;line-height:1.55;color:rgba(245,240,224,.82)}
+.wt-error .btn{color:var(--cream);border-color:rgba(245,240,224,.55);min-width:150px}
+.wt-hint{position:fixed;left:12px;z-index:25;display:none;align-items:center;gap:4px;
+  bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--cream);border:1px solid var(--ink);
+  box-shadow:0 8px 24px rgba(13,13,13,.28);padding:4px 4px 4px 6px}
+.wt-hint.show{display:flex}
+.wt-hint button{appearance:none;border:0;background:transparent;color:inherit;min-height:44px}
+.wt-hint .wt-hint-open{font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;padding:0 8px}
+.wt-hint .wt-hint-open strong{color:#E88B5A}
+.wt-hint .wt-hint-x{width:40px;font-size:19px;color:rgba(245,240,224,.7)}
+@media (max-width:860px){
+  .stagebar .bookmarks{flex:1 1 100%}
+  .stagebar .toolbtn{flex:1 1 auto}
+  .stagebar #watchBtn{flex:1.7 1 auto}
+  .stagebar:has(#xray:not([hidden])) #dayNight.toolbtn{margin-left:0}
+  .wt-hint{bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
 @media (min-width:861px){
   .modal{place-items:center;padding:24px}
   .sheet{border:1px solid var(--line);border-top:3px solid var(--accent)}
@@ -640,6 +680,7 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
       <button type="button" class="toolbtn" id="dayNight" aria-pressed="false">Sunset</button>
       <button type="button" class="toolbtn" id="tourBtn">Tour</button>
       <button type="button" class="toolbtn" id="filmBtn">Film</button>
+      <button type="button" class="toolbtn" id="watchBtn" aria-haspopup="dialog"><span class="wt-watch">Watch </span>walkthrough</button>
       <button type="button" class="toolbtn" id="xray" aria-pressed="false" hidden>X-ray walls</button>
       <span class="hint">Drag to orbit · Pinch to zoom · Tap a marker</span>
     </nav>
@@ -733,6 +774,29 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
       </div>
       <p class="sub" style="margin:14px 0 0">Demo only — nothing is sent or stored. In production this posts to the developer's CRM.</p>
     </form>
+  </div>
+</div>
+
+<div class="wt-hint" id="wtHint" role="status">
+  <button type="button" class="wt-hint-open" id="wtHintOpen">Watch <strong>75s walkthrough</strong></button>
+  <button type="button" class="wt-hint-x" id="wtHintClose" aria-label="Dismiss walkthrough hint">&times;</button>
+</div>
+
+<div class="wt-modal" id="wtModal" role="dialog" aria-modal="true" aria-labelledby="wtTitle" hidden>
+  <div class="wt-sheet">
+    <div class="wt-head">
+      <div>
+        <h2 id="wtTitle">How Mereääre works</h2>
+        <p>75-second walkthrough · captions included</p>
+      </div>
+      <button type="button" class="wt-close" id="wtClose" aria-label="Close walkthrough">&times;</button>
+    </div>
+    <video class="wt-video" id="wtVideo" preload="none" controls playsinline
+      aria-label="Walkthrough video: onboarding, orbiting the masterplan, selecting a residence, stepping inside and booking a viewing"></video>
+    <div class="wt-error" id="wtError">
+      <p>The walkthrough video could not be loaded. Check your connection and try again.</p>
+      <button type="button" class="btn" id="wtRetry">Retry</button>
+    </div>
   </div>
 </div>
 
@@ -1689,7 +1753,7 @@ setTimeout(__initDemo,30);
       doneBtnText: "Done",
       showButtons: ["next","previous","close"],
       popoverClass: "mere-tour",
-      onDestroyed: function(){ markSeen(); },
+      onDestroyed: function(){ markSeen(); if(window.__mereTourDone)window.__mereTourDone(); },
       steps: [
         { element: "#gl",
           popover: { title: "Orbit the masterplan",
@@ -1744,6 +1808,7 @@ setTimeout(__initDemo,30);
   function enter(){
     if(!open)return;open=false;
     splash.classList.add("gone");
+    if(window.__mereEntered)window.__mereEntered();
     setTimeout(function(){if(!open)splash.style.display="none";},reduced?60:600);
     if(!seen()&&!tourShown)setTimeout(startTour,reduced?80:480);
   }
@@ -1772,6 +1837,238 @@ setTimeout(__initDemo,30);
   var filmBtn=document.getElementById("filmBtn");
   if(filmBtn)filmBtn.addEventListener("click",openCarousel);
   render();nextBtn.focus();
+})();
+</script>
+
+<script>
+/* Approved walkthrough video, lazily loaded: the <video> ships with
+   preload="none" and NO src/poster, so nothing is fetched during the
+   splash. Only after Enter/Skip, on idle, do we resolve a source
+   (skipped on data-saver / 2G); tapping Watch always loads + plays on
+   that gesture. Source candidates, in order: the binary in assets/
+   (Muse preview), the binary beside the page, then walkthrough.mp4.b64
+   — a base64 text file (the GitHub Pages push tool accepts UTF-8 text
+   only, so the binary cannot be pushed there) fetched, decoded in
+   chunks to a Blob and played via an object URL. The poster resolves
+   the same way. No base64 data is embedded in this page. */
+(function(){
+  "use strict";
+  var SRC_CANDIDATES = ["walkthrough.mp4", "walkthrough.mp4", "walkthrough.mp4.b64"];
+  var POSTER_CANDIDATES = ["walkthrough-poster.jpg", "walkthrough-poster.jpg", "walkthrough-poster.jpg.b64"];
+  var HINT_KEY = "mere-walkthrough-hint-v1";
+  var modal = document.getElementById("wtModal");
+  var video = document.getElementById("wtVideo");
+  var watchBtn = document.getElementById("watchBtn");
+  var closeBtn = document.getElementById("wtClose");
+  var errorBox = document.getElementById("wtError");
+  var retryBtn = document.getElementById("wtRetry");
+  var hint = document.getElementById("wtHint");
+  if(!modal || !video || !watchBtn) return;
+
+  var entered = false, preloadScheduled = false, hintTimer = null, lastFocus = null;
+  var resolvedSrc = null, resolvingSrc = null, srcIndex = -1, srcIsBlob = false;
+  var posterDone = false, resolvingPoster = null, loadGeneration = 0;
+
+  function hintSeen(){ try{ return window.localStorage.getItem(HINT_KEY)==="1"; }catch(e){ return false; } }
+  function markHintSeen(){ try{ window.localStorage.setItem(HINT_KEY,"1"); }catch(e){} }
+  function hideHint(){ hint.classList.remove("show"); if(hintTimer){ clearTimeout(hintTimer); hintTimer=null; } }
+
+  /* Chunked base64 -> Blob (chunk length is a multiple of 4, so only
+     the final chunk can carry padding). Magic bytes are checked so a
+     404 HTML page saved as .b64 fails cleanly instead of as garbage. */
+  function decodeB64(text, mime, kind){
+    var clean = String(text).replace(/\s+/g, "");
+    if(!clean) throw new Error("empty .b64");
+    var parts = [], CHUNK = 32768;
+    for(var i = 0; i < clean.length; i += CHUNK){
+      var bin = window.atob(clean.slice(i, i + CHUNK));
+      var bytes = new Uint8Array(bin.length);
+      for(var j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+      parts.push(bytes);
+    }
+    var head = parts[0];
+    if(kind === "video"){
+      var ftyp = head.length > 8 && String.fromCharCode(head[4], head[5], head[6], head[7]) === "ftyp";
+      if(!ftyp) throw new Error("not an mp4");
+    } else if(head.length < 2 || head[0] !== 0xFF || head[1] !== 0xD8){
+      throw new Error("not a jpeg");
+    }
+    return new Blob(parts, {type: mime});
+  }
+
+  function probe(url){
+    return fetch(url, {method: "HEAD"}).then(function(r){
+      /* 405/501: server cannot HEAD but may still serve the file */
+      return r.ok || r.status === 405 || r.status === 501;
+    }, function(){ return false; });
+  }
+
+  function fetchB64(url, mime, kind){
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error(url + " " + r.status);
+      return r.text();
+    }).then(function(text){
+      return URL.createObjectURL(decodeB64(text, mime, kind));
+    });
+  }
+
+  /* Walk the candidate list from `from`: HEAD-probe the direct files,
+     decode the trailing .b64. Resolves {src, index, isBlob}. */
+  function resolveCandidate(candidates, from, mime, kind){
+    if(from >= candidates.length) return Promise.reject(new Error("no candidate"));
+    var url = candidates[from];
+    if(/\.b64$/.test(url)){
+      return fetchB64(url, mime, kind).then(function(src){
+        return {src: src, index: from, isBlob: true};
+      });
+    }
+    return probe(url).then(function(ok){
+      if(ok) return {src: url, index: from, isBlob: false};
+      return resolveCandidate(candidates, from + 1, mime, kind);
+    });
+  }
+
+  function ensurePoster(){
+    if(posterDone) return;
+    if(resolvingPoster) return;
+    resolvingPoster = resolveCandidate(POSTER_CANDIDATES, 0, "image/jpeg", "poster")
+      .then(function(found){
+        posterDone = true;
+        if(!video.getAttribute("poster")) video.setAttribute("poster", found.src);
+      })
+      .catch(function(){ /* poster is decorative: play without it */ })
+      .then(function(){ resolvingPoster = null; });
+  }
+
+  /* Resolves true once a src is set on the <video>, false on failure
+     (the caller / modal then shows the Retry UI). */
+  function ensureSrc(preload){
+    ensurePoster();
+    if(video.getAttribute("src")){
+      if(preload === "auto") video.preload = "auto";
+      return Promise.resolve(true);
+    }
+    if(!resolvingSrc){
+      var generation = loadGeneration, pending;
+      pending = resolvingSrc = resolveCandidate(SRC_CANDIDATES, srcIndex + 1, "video/mp4", "video")
+        .then(function(found){
+          if(generation !== loadGeneration) return false;
+          resolvedSrc = found.src; srcIndex = found.index; srcIsBlob = found.isBlob;
+          video.preload = preload;
+          video.setAttribute("src", found.src);
+          video.load();
+          return true;
+        })
+        .catch(function(){
+          if(generation === loadGeneration && modal.classList.contains("open")) showError();
+          return false;
+        })
+        .then(function(ok){ if(resolvingSrc === pending) resolvingSrc = null; return ok; });
+    }
+    return resolvingSrc;
+  }
+
+  function slowConnection(){
+    var c = navigator.connection;
+    if(!c) return false;
+    return !!c.saveData || c.effectiveType === "2g" || c.effectiveType === "slow-2g";
+  }
+
+  function schedulePreload(){
+    if(preloadScheduled || slowConnection()) return;
+    preloadScheduled = true;
+    setTimeout(function(){
+      var load = function(){ ensureSrc("metadata"); };
+      if("requestIdleCallback" in window) window.requestIdleCallback(load, {timeout: 4000});
+      else load();
+    }, 2000);
+  }
+
+  function maybeShowHint(){
+    if(!entered || hintSeen() || modal.classList.contains("open")) return;
+    if(document.body.classList.contains("driver-active")){
+      /* never fight the Driver.js popover: retry until the tour ends */
+      hintTimer = setTimeout(maybeShowHint, 1500);
+      return;
+    }
+    hint.classList.add("show");
+  }
+  function scheduleHint(delay){
+    if(hintSeen()) return;
+    if(hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(maybeShowHint, delay);
+  }
+
+  window.__mereEntered = function(){
+    entered = true;
+    schedulePreload();
+    scheduleHint(1400);
+  };
+  window.__mereTourDone = function(){ scheduleHint(700); };
+
+  function showError(){
+    errorBox.classList.add("show");
+    video.style.display = "none";
+  }
+  function hideError(){
+    errorBox.classList.remove("show");
+    video.style.display = "";
+  }
+  video.addEventListener("error", function(){
+    if(!video.getAttribute("src")) return;
+    if(srcIndex >= 0 && srcIndex < SRC_CANDIDATES.length - 1){
+      /* Probed OK but will not play (e.g. an HTML fallback page served
+         for a missing file): fall through to the next candidate. */
+      if(srcIsBlob && resolvedSrc) URL.revokeObjectURL(resolvedSrc);
+      resolvedSrc = null; srcIsBlob = false;
+      video.removeAttribute("src");
+      ensureSrc(modal.classList.contains("open") ? "auto" : "metadata")
+        .then(function(ok){ if(ok && modal.classList.contains("open")) play(); });
+      return;
+    }
+    showError();
+  }, true);
+  video.addEventListener("canplay", hideError);
+
+  function play(){
+    var p = video.play();
+    if(p && p.catch) p.catch(function(){ if(video.error) showError(); });
+  }
+  function openModal(){
+    lastFocus = document.activeElement;
+    markHintSeen(); hideHint(); hideError();
+    modal.hidden = false;
+    modal.classList.add("open");
+    closeBtn.focus();
+    ensureSrc("auto").then(function(ok){
+      if(ok && modal.classList.contains("open")) play();
+    });
+  }
+  function closeModal(){
+    video.pause();
+    modal.classList.remove("open");
+    modal.hidden = true;
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  watchBtn.addEventListener("click", openModal);
+  document.getElementById("wtHintOpen").addEventListener("click", openModal);
+  document.getElementById("wtHintClose").addEventListener("click", function(){
+    markHintSeen(); hideHint();
+  });
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function(e){ if(e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && modal.classList.contains("open")) closeModal();
+  });
+  retryBtn.addEventListener("click", function(){
+    hideError();
+    loadGeneration++;
+    if(srcIsBlob && resolvedSrc) URL.revokeObjectURL(resolvedSrc);
+    resolvedSrc = null; srcIndex = -1; srcIsBlob = false; resolvingSrc = null;
+    video.removeAttribute("src");
+    ensureSrc("auto").then(function(ok){ if(ok) play(); });
+  });
 })();
 </script>
 </body>
