@@ -154,7 +154,7 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
 /* walkthrough video (lazy-loaded after splash) */
 #watchBtn{border-color:var(--accent);color:var(--accent);font-weight:700}
 #watchBtn:hover{background:var(--accent);color:var(--cream)}
-.wt-modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:18px;
+.wt-modal{position:fixed;inset:0;z-index:1000000002;display:none;place-items:center;padding:18px;
   background:rgba(13,13,13,.72)}
 .wt-modal.open{display:grid}
 .wt-sheet{background:var(--ink);color:var(--cream);width:min(430px,94vw);max-height:94dvh;
@@ -169,11 +169,26 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
 .wt-close:hover{border-color:var(--accent);color:var(--accent)}
 .wt-video{display:block;width:100%;aspect-ratio:9/16;max-height:calc(94dvh - 132px);
   background:#000;object-fit:contain}
+.wt-stage{position:relative}
+.wt-loading{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;background:rgba(13,13,13,.55);color:var(--cream);
+  text-align:center;padding:20px}
+.wt-loading.show{display:flex}
+.wt-loading .wt-spinner{width:42px;height:42px;border-radius:50%;flex:none;
+  border:4px solid rgba(245,240,224,.28);border-top-color:var(--accent);
+  animation:wtSpin .8s linear infinite}
+.wt-loading.tap .wt-spinner{display:none}
+.wt-loading p{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;
+  text-transform:uppercase;line-height:1.6}
+.wt-loading .wt-progress{display:block;color:rgba(245,240,224,.72);letter-spacing:.06em;
+  text-transform:none;font-size:12.5px;margin-top:4px}
+@keyframes wtSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wt-loading .wt-spinner{animation-duration:2.4s}}
 .wt-error{display:none;padding:22px 18px 26px;text-align:center}
 .wt-error.show{display:block}
 .wt-error p{margin:0 0 16px;font-size:14px;line-height:1.55;color:rgba(245,240,224,.82)}
 .wt-error .btn{color:var(--cream);border-color:rgba(245,240,224,.55);min-width:150px}
-.wt-hint{position:fixed;left:12px;z-index:25;display:none;align-items:center;gap:4px;
+.wt-hint{position:fixed;left:12px;z-index:1000000001;display:none;align-items:center;gap:4px;
   bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:var(--ink);color:var(--cream);border:1px solid var(--ink);
   box-shadow:0 8px 24px rgba(13,13,13,.28);padding:4px 4px 4px 6px}
@@ -183,7 +198,19 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
   text-transform:uppercase;padding:0 8px}
 .wt-hint .wt-hint-open strong{color:#E88B5A}
 .wt-hint .wt-hint-x{width:40px;font-size:19px;color:rgba(245,240,224,.7)}
+/* Floating walkthrough pill (mobile): sits above the panel AND above the
+   Driver.js tour overlay/popover (z 10000 / 1e9), so the video entry point
+   is never hidden or tap-blocked by the tour. Shown only after Enter. */
+#wtPill{display:none;position:fixed;right:14px;z-index:1000000001;align-items:center;gap:9px;
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  min-height:54px;padding:0 22px;border:1px solid var(--ink);border-radius:999px;
+  background:var(--accent);color:var(--cream);font-size:15.5px;font-weight:700;
+  box-shadow:0 12px 30px rgba(13,13,13,.38);pointer-events:auto}
+#wtPill:hover,#wtPill:active{background:var(--accent-dark)}
+#wtPill .wt-pill-play{font-size:13px;line-height:1}
+.driver-active #wtPill,.driver-active #wtHint,.driver-active #wtHint button{pointer-events:auto}
 @media (max-width:860px){
+  #wtPill.show{display:inline-flex}
   .stagebar .bookmarks{flex:1 1 100%}
   .stagebar .toolbtn{flex:1 1 auto}
   .stagebar #watchBtn{flex:1.7 1 auto}
@@ -777,6 +804,8 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
   </div>
 </div>
 
+<button type="button" id="wtPill" aria-haspopup="dialog"><span class="wt-pill-play" aria-hidden="true">&#9654;</span>Watch walkthrough</button>
+
 <div class="wt-hint" id="wtHint" role="status">
   <button type="button" class="wt-hint-open" id="wtHintOpen">Watch <strong>75s walkthrough</strong></button>
   <button type="button" class="wt-hint-x" id="wtHintClose" aria-label="Dismiss walkthrough hint">&times;</button>
@@ -791,8 +820,14 @@ select,input[type="text"],input[type="email"],input[type="date"],textarea{
       </div>
       <button type="button" class="wt-close" id="wtClose" aria-label="Close walkthrough">&times;</button>
     </div>
-    <video class="wt-video" id="wtVideo" preload="none" controls playsinline
-      aria-label="Walkthrough video: onboarding, orbiting the masterplan, selecting a residence, stepping inside and booking a viewing"></video>
+    <div class="wt-stage">
+      <video class="wt-video" id="wtVideo" preload="none" controls playsinline
+        aria-label="Walkthrough video: onboarding, orbiting the masterplan, selecting a residence, stepping inside and booking a viewing"></video>
+      <div class="wt-loading" id="wtLoading" role="status" aria-live="polite">
+        <span class="wt-spinner" aria-hidden="true"></span>
+        <p><span id="wtLoadingText">Loading walkthrough&hellip;</span><span class="wt-progress" id="wtProgress"></span></p>
+      </div>
+    </div>
     <div class="wt-error" id="wtError">
       <p>The walkthrough video could not be loaded. Check your connection and try again.</p>
       <button type="button" class="btn" id="wtRetry">Retry</button>
@@ -1732,6 +1767,12 @@ setTimeout(__initDemo,30);
   
 
   var tourShown = false;
+  var activeTour = null;
+  /* The walkthrough pill/hint sit above the tour; tapping one ends the
+     tour first so the modal opens cleanly. */
+  window.__mereDestroyTour = function(){
+    if(activeTour){ var d = activeTour; activeTour = null; try{ d.destroy(); }catch(e){} }
+  };
   function seen(){ try{ return window.localStorage.getItem(KEY)==="1"; }catch(e){ return false; } }
   function markSeen(){ try{ window.localStorage.setItem(KEY,"1"); }catch(e){} }
 
@@ -1753,7 +1794,7 @@ setTimeout(__initDemo,30);
       doneBtnText: "Done",
       showButtons: ["next","previous","close"],
       popoverClass: "mere-tour",
-      onDestroyed: function(){ markSeen(); if(window.__mereTourDone)window.__mereTourDone(); },
+      onDestroyed: function(){ activeTour = null; markSeen(); if(window.__mereTourDone)window.__mereTourDone(); },
       steps: [
         { element: "#gl",
           popover: { title: "Orbit the masterplan",
@@ -1773,6 +1814,7 @@ setTimeout(__initDemo,30);
             side: "top", align: "center" } }
       ]
     });
+    activeTour = d;
     d.drive();
   }
 
@@ -1813,6 +1855,7 @@ setTimeout(__initDemo,30);
     if(!seen()&&!tourShown)setTimeout(startTour,reduced?80:480);
   }
   function openCarousel(){
+    if(window.__mereSplashShown)window.__mereSplashShown();
     open=true;idx=0;render();splash.style.display="";
     requestAnimationFrame(function(){splash.classList.remove("gone");nextBtn.focus();});
   }
@@ -1844,38 +1887,70 @@ setTimeout(__initDemo,30);
 /* Approved walkthrough video, lazily loaded: the <video> ships with
    preload="none" and NO src/poster, so nothing is fetched during the
    splash. Only after Enter/Skip, on idle, do we resolve a source
-   (skipped on data-saver / 2G); tapping Watch always loads + plays on
-   that gesture. Source candidates, in order: the binary in assets/
-   (Muse preview), the binary beside the page, then walkthrough.mp4.b64
-   — a base64 text file (the GitHub Pages push tool accepts UTF-8 text
-   only, so the binary cannot be pushed there) fetched, decoded in
-   chunks to a Blob and played via an object URL. If the single .b64
-   fails (the ~3.9MB text file can exceed the push size limit), the
-   split parts walkthrough.mp4.b64.001, .002, ... are fetched in
-   order until a 404 (max 20), concatenated and decoded the same way.
-   The poster resolves the same way, single .b64 only. No base64 data
-   is embedded in this page. */
+   (skipped on data-saver / 2G); tapping Watch (stagebar, hint, or the
+   floating mobile pill) always loads + plays on that gesture, ending
+   the Driver.js tour first if it is still up.
+   Source resolution is deliberately frugal, in order:
+     1. walkthrough.mp4 set directly as the video src (Muse
+        preview binary; a media-element error falls through).
+     2. walkthrough.mp4.b64.001 … .005 fetched IN PARALLEL (GitHub
+        Pages: the push tool accepts UTF-8 text only, so the binary
+        ships as base64 split parts), concatenated and decoded in
+        chunks to a Blob played via an object URL.
+     3. walkthrough.mp4 beside the page, set directly (fallback).
+     4. walkthrough.mp4.b64 single file (last resort).
+   So the Pages fast path costs one 404 media request + five parallel
+   part fetches — no HEAD probes at all, no single-.b64 404. The
+   poster resolves the same way (assets binary via an Image probe,
+   then single .b64, then the binary beside the page). No base64
+   data is embedded in this page. */
 (function(){
   "use strict";
-  var SRC_CANDIDATES = ["walkthrough.mp4", "walkthrough.mp4", "walkthrough.mp4.b64"];
-  var POSTER_CANDIDATES = ["walkthrough-poster.jpg", "walkthrough-poster.jpg", "walkthrough-poster.jpg.b64"];
+  var PART_COUNT = 5;
   var HINT_KEY = "mere-walkthrough-hint-v1";
   var modal = document.getElementById("wtModal");
   var video = document.getElementById("wtVideo");
   var watchBtn = document.getElementById("watchBtn");
+  var pill = document.getElementById("wtPill");
   var closeBtn = document.getElementById("wtClose");
   var errorBox = document.getElementById("wtError");
   var retryBtn = document.getElementById("wtRetry");
   var hint = document.getElementById("wtHint");
+  var loading = document.getElementById("wtLoading");
+  var loadingText = document.getElementById("wtLoadingText");
+  var progressText = document.getElementById("wtProgress");
   if(!modal || !video || !watchBtn) return;
 
   var entered = false, preloadScheduled = false, hintTimer = null, lastFocus = null;
-  var resolvedSrc = null, resolvingSrc = null, srcIndex = -1, srcIsBlob = false;
+  var resolvedSrc = null, resolvingSrc = null, strategyIndex = -1, srcIsBlob = false;
   var posterDone = false, resolvingPoster = null, loadGeneration = 0;
+  var tapToPlay = false;
+  var STRATEGIES = 4; /* video strategies 0..3, see header comment */
 
   function hintSeen(){ try{ return window.localStorage.getItem(HINT_KEY)==="1"; }catch(e){ return false; } }
   function markHintSeen(){ try{ window.localStorage.setItem(HINT_KEY,"1"); }catch(e){} }
   function hideHint(){ hint.classList.remove("show"); if(hintTimer){ clearTimeout(hintTimer); hintTimer=null; } }
+
+  /* ---- loading state ---- */
+  function showLoading(text, progress){
+    tapToPlay = false;
+    loading.classList.remove("tap");
+    loadingText.textContent = text || "Loading walkthrough\u2026";
+    progressText.textContent = progress || "";
+    if(modal.classList.contains("open")) loading.classList.add("show");
+  }
+  function setProgress(progress){
+    if(loading.classList.contains("show")) progressText.textContent = progress || "";
+  }
+  function hideLoading(){ loading.classList.remove("show"); tapToPlay = false; }
+  function showTapToPlay(){
+    tapToPlay = true;
+    loading.classList.add("tap");
+    loadingText.textContent = "\u25B6 Tap to play";
+    progressText.textContent = "with sound";
+    loading.classList.add("show");
+  }
+  loading.addEventListener("click", function(){ if(tapToPlay) play(); });
 
   /* Chunked base64 -> Blob (chunk length is a multiple of 4, so only
      the final chunk can carry padding). Magic bytes are checked so a
@@ -1900,78 +1975,109 @@ setTimeout(__initDemo,30);
     return new Blob(parts, {type: mime});
   }
 
-  function probe(url){
-    return fetch(url, {method: "HEAD"}).then(function(r){
-      /* 405/501: server cannot HEAD but may still serve the file */
-      return r.ok || r.status === 405 || r.status === 501;
-    }, function(){ return false; });
+  function probeImage(url){
+    return new Promise(function(resolve){
+      var img = new Image();
+      img.onload = function(){ resolve(true); };
+      img.onerror = function(){ resolve(false); };
+      img.src = url;
+    });
   }
-
-  function fetchB64(url, mime, kind){
+  function paint(){
+    return new Promise(function(resolve){
+      if(window.requestAnimationFrame) window.requestAnimationFrame(function(){ setTimeout(resolve, 0); });
+      else setTimeout(resolve, 0);
+    });
+  }
+  function fetchB64(url, mime, kind, quiet){
     return fetch(url).then(function(r){
       if(!r.ok) throw new Error(url + " " + r.status);
       return r.text();
     }).then(function(text){
-      return URL.createObjectURL(decodeB64(text, mime, kind));
+      if(!quiet) showLoading("Preparing video\u2026");
+      return paint().then(function(){
+        return URL.createObjectURL(decodeB64(text, mime, kind));
+      });
     });
   }
 
-  /* Split-parts fallback for the video only: fetch
-     walkthrough.mp4.b64.001, .002, ... sequentially until a part is
-     missing (404 / non-base64 body, e.g. an HTML fallback page) or
-     20 parts are in, concatenate the line-wrapped base64 in order
-     and decode to a Blob exactly like the single .b64. */
+  /* Split parts, fetched in parallel (count known: PART_COUNT).
+     A contiguous prefix is accepted (a shorter split still plays),
+     but a gap — a missing part with later parts present — is an
+     error, never a silently truncated video. */
   function fetchB64Parts(baseUrl, mime, kind){
-    var texts = [];
-    function next(n){
-      if(n > 20) return Promise.resolve();
-      var suffix = ("00" + n).slice(-3);
-      return fetch(baseUrl + "." + suffix).then(function(r){
-        if(!r.ok) return null;
-        return r.text();
-      }).then(function(text){
-        if(text === null || !/^[A-Za-z0-9+/=\s]+$/.test(text) || !/\S/.test(text)){
-          if(n === 1) throw new Error("no .b64 parts");
-          return; /* first missing part ends the sequence */
-        }
-        texts.push(text);
-        return next(n + 1);
-      });
+    var done = 0;
+    setProgress("Fetching video in " + PART_COUNT + " parts\u2026");
+    var jobs = [];
+    for(var n = 1; n <= PART_COUNT; n++){
+      (function(n){
+        var suffix = ("00" + n).slice(-3);
+        jobs.push(fetch(baseUrl + "." + suffix).then(function(r){
+          if(!r.ok) return null;
+          return r.text();
+        }).then(function(text){
+          done++;
+          setProgress("Downloaded " + done + " of " + PART_COUNT + " parts");
+          if(text === null || !/^[A-Za-z0-9+/=\s]+$/.test(text) || !/\S/.test(text)) return null;
+          return text;
+        }, function(){ done++; return null; }));
+      })(n);
     }
-    return next(1).then(function(){
-      return URL.createObjectURL(decodeB64(texts.join(""), mime, kind));
+    return Promise.all(jobs).then(function(texts){
+      var kept = [], gap = false;
+      for(var i = 0; i < texts.length; i++){
+        if(texts[i] === null){ gap = true; }
+        else if(gap){ throw new Error("missing .b64 part " + (i + 1)); }
+        else kept.push(texts[i]);
+      }
+      if(!kept.length) throw new Error("no .b64 parts");
+      showLoading("Preparing video\u2026", "Decoding " + kept.length + " parts");
+      return paint().then(function(){
+        return URL.createObjectURL(decodeB64(kept.join(""), mime, kind));
+      });
     });
   }
 
-  /* Walk the candidate list from `from`: HEAD-probe the direct files,
-     decode the trailing .b64 (video: single file, then split parts).
-     Resolves {src, index, isBlob}. */
-  function resolveCandidate(candidates, from, mime, kind){
-    if(from >= candidates.length) return Promise.reject(new Error("no candidate"));
-    var url = candidates[from];
-    if(/\.b64$/.test(url)){
-      return fetchB64(url, mime, kind).catch(function(err){
-        if(kind !== "video") throw err;
-        return fetchB64Parts(url, mime, kind);
-      }).then(function(src){
-        return {src: src, index: from, isBlob: true};
-      });
+  /* One video strategy. Resolves {src, index, isBlob} or rejects.
+     Direct files are handed to the <video> unprobed: if the file is
+     missing or undecodable, the video error handler falls through to
+     the next strategy. */
+  function resolveStrategy(index){
+    if(index === 0){
+      return Promise.resolve({src: "walkthrough.mp4", index: 0, isBlob: false});
     }
-    return probe(url).then(function(ok){
-      if(ok) return {src: url, index: from, isBlob: false};
-      return resolveCandidate(candidates, from + 1, mime, kind);
+    if(index === 1){
+      return fetchB64Parts("walkthrough.mp4.b64", "video/mp4", "video")
+        .then(function(src){ return {src: src, index: 1, isBlob: true}; });
+    }
+    if(index === 2){
+      return Promise.resolve({src: "walkthrough.mp4", index: 2, isBlob: false});
+    }
+    return fetchB64("walkthrough.mp4.b64", "video/mp4", "video")
+      .then(function(src){ return {src: src, index: 3, isBlob: true}; });
+  }
+  function resolveFrom(index){
+    if(index >= STRATEGIES) return Promise.reject(new Error("no source"));
+    return resolveStrategy(index).catch(function(){
+      return resolveFrom(index + 1);
     });
   }
 
   function ensurePoster(){
-    if(posterDone) return;
-    if(resolvingPoster) return;
-    resolvingPoster = resolveCandidate(POSTER_CANDIDATES, 0, "image/jpeg", "poster")
-      .then(function(found){
-        posterDone = true;
-        if(!video.getAttribute("poster")) video.setAttribute("poster", found.src);
-      })
-      .catch(function(){ /* poster is decorative: play without it */ })
+    if(posterDone || resolvingPoster) return;
+    resolvingPoster = probeImage("walkthrough-poster.jpg").then(function(ok){
+      if(ok) return "walkthrough-poster.jpg";
+      return fetchB64("walkthrough-poster.jpg.b64", "image/jpeg", "poster", true)
+        .catch(function(){
+          return probeImage("walkthrough-poster.jpg").then(function(ok2){
+            if(!ok2) throw new Error("no poster");
+            return "walkthrough-poster.jpg";
+          });
+        });
+    }).then(function(src){
+      posterDone = true;
+      if(!video.getAttribute("poster")) video.setAttribute("poster", src);
+    }).catch(function(){ /* poster is decorative: play without it */ })
       .then(function(){ resolvingPoster = null; });
   }
 
@@ -1985,10 +2091,11 @@ setTimeout(__initDemo,30);
     }
     if(!resolvingSrc){
       var generation = loadGeneration, pending;
-      pending = resolvingSrc = resolveCandidate(SRC_CANDIDATES, srcIndex + 1, "video/mp4", "video")
+      showLoading("Loading walkthrough\u2026");
+      pending = resolvingSrc = resolveFrom(strategyIndex + 1)
         .then(function(found){
           if(generation !== loadGeneration) return false;
-          resolvedSrc = found.src; srcIndex = found.index; srcIsBlob = found.isBlob;
+          resolvedSrc = found.src; strategyIndex = found.index; srcIsBlob = found.isBlob;
           video.preload = preload;
           video.setAttribute("src", found.src);
           video.load();
@@ -2021,11 +2128,8 @@ setTimeout(__initDemo,30);
 
   function maybeShowHint(){
     if(!entered || hintSeen() || modal.classList.contains("open")) return;
-    if(document.body.classList.contains("driver-active")){
-      /* never fight the Driver.js popover: retry until the tour ends */
-      hintTimer = setTimeout(maybeShowHint, 1500);
-      return;
-    }
+    /* The hint sits above the tour overlay (z-index + pointer-events),
+       so it can show immediately and stays tappable during the tour. */
     hint.classList.add("show");
   }
   function scheduleHint(delay){
@@ -2036,12 +2140,18 @@ setTimeout(__initDemo,30);
 
   window.__mereEntered = function(){
     entered = true;
+    if(pill) pill.classList.add("show");
     schedulePreload();
     scheduleHint(1400);
   };
   window.__mereTourDone = function(){ scheduleHint(700); };
+  window.__mereSplashShown = function(){
+    if(pill) pill.classList.remove("show");
+    hideHint();
+  };
 
   function showError(){
+    hideLoading();
     errorBox.classList.add("show");
     video.style.display = "none";
   }
@@ -2051,42 +2161,61 @@ setTimeout(__initDemo,30);
   }
   video.addEventListener("error", function(){
     if(!video.getAttribute("src")) return;
-    if(srcIndex >= 0 && srcIndex < SRC_CANDIDATES.length - 1){
-      /* Probed OK but will not play (e.g. an HTML fallback page served
-         for a missing file): fall through to the next candidate. */
+    if(strategyIndex >= 0 && strategyIndex < STRATEGIES - 1){
+      /* Resolved but will not play (e.g. an HTML fallback page served
+         for a missing file): fall through to the next strategy. */
       if(srcIsBlob && resolvedSrc) URL.revokeObjectURL(resolvedSrc);
       resolvedSrc = null; srcIsBlob = false;
       video.removeAttribute("src");
+      showLoading("Loading walkthrough\u2026", "Trying another source");
       ensureSrc(modal.classList.contains("open") ? "auto" : "metadata")
         .then(function(ok){ if(ok && modal.classList.contains("open")) play(); });
       return;
     }
     showError();
   }, true);
-  video.addEventListener("canplay", hideError);
+  video.addEventListener("canplay", function(){ hideError(); hideLoading(); });
+  video.addEventListener("playing", hideLoading);
+  video.addEventListener("waiting", function(){
+    if(modal.classList.contains("open") && video.readyState < 3 && !tapToPlay)
+      showLoading("Loading walkthrough\u2026", "Buffering");
+  });
 
   function play(){
+    video.muted = false;
+    video.volume = 1;
     var p = video.play();
-    if(p && p.catch) p.catch(function(){ if(video.error) showError(); });
+    if(p && p.catch) p.catch(function(err){
+      if(video.error){ showError(); return; }
+      /* Async source resolution can outlive the tap's transient
+         activation on some browsers: offer an explicit tap. */
+      if(modal.classList.contains("open") && video.paused) showTapToPlay();
+    });
   }
   function openModal(){
     lastFocus = document.activeElement;
+    if(window.__mereDestroyTour) window.__mereDestroyTour();
     markHintSeen(); hideHint(); hideError();
     modal.hidden = false;
     modal.classList.add("open");
     closeBtn.focus();
+    if(video.readyState >= 3) hideLoading();
+    else showLoading("Loading walkthrough\u2026",
+      video.getAttribute("src") ? "Buffering" : "");
     ensureSrc("auto").then(function(ok){
       if(ok && modal.classList.contains("open")) play();
     });
   }
   function closeModal(){
     video.pause();
+    hideLoading();
     modal.classList.remove("open");
     modal.hidden = true;
     if(lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
   watchBtn.addEventListener("click", openModal);
+  if(pill) pill.addEventListener("click", openModal);
   document.getElementById("wtHintOpen").addEventListener("click", openModal);
   document.getElementById("wtHintClose").addEventListener("click", function(){
     markHintSeen(); hideHint();
@@ -2100,8 +2229,9 @@ setTimeout(__initDemo,30);
     hideError();
     loadGeneration++;
     if(srcIsBlob && resolvedSrc) URL.revokeObjectURL(resolvedSrc);
-    resolvedSrc = null; srcIndex = -1; srcIsBlob = false; resolvingSrc = null;
+    resolvedSrc = null; strategyIndex = -1; srcIsBlob = false; resolvingSrc = null;
     video.removeAttribute("src");
+    showLoading("Loading walkthrough\u2026");
     ensureSrc("auto").then(function(ok){ if(ok) play(); });
   });
 })();
